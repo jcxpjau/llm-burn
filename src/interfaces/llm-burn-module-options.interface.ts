@@ -27,6 +27,17 @@ export interface LLMBurnModuleOptions {
   customPrices?: Record<string, ModelPricing>;
 
   /**
+   * Absolute or relative path to a JSON file with custom model prices.
+   * The file must follow the same shape as the built-in prices.json.
+   * Entries in this file take precedence over built-in prices, but are
+   * overridden by customPrices if both are provided.
+   *
+   * @example
+   * pricesPath: './my-prices.json'
+   */
+  pricesPath?: string;
+
+  /**
    * Log each tracked call to the NestJS logger.
    * @default false
    */

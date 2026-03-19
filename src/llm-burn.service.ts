@@ -27,7 +27,44 @@ export class LLMBurnService {
         }
       }
     }
-    this.prices = { ...flat, ...(options.customPrices ?? {}) };
+
+    // Load external prices file if provided
+    const externalPrices = this.loadExternalPrices(options.pricesPath);
+
+    // Priority: customPrices > pricesPath > built-in
+    this.prices = { ...flat, ...externalPrices, ...(options.customPrices ?? {}) };
+  }
+
+  private loadExternalPrices(pricesPath?: string): Record<string, ModelPricing> {
+    if (!pricesPath) return {};
+
+    try {
+      // eslint-disable-next-line @typescript-eslint/no-var-requires
+      const raw: Record<string, unknown> = require(require('path').resolve(pricesPath));
+      const result: Record<string, ModelPricing> = {};
+
+      for (const [key, value] of Object.entries(raw)) {
+        if (typeof value !== 'object' || value === null) continue;
+
+        if ('inputPricePerMillion' in value) {
+          // Flat format: { "gpt-4o": { inputPricePerMillion, outputPricePerMillion } }
+          result[key] = value as ModelPricing;
+        } else {
+          // Nested format: { "openai": { "gpt-4o": { inputPricePerMillion, outputPricePerMillion } } }
+          for (const [model, pricing] of Object.entries(value as object)) {
+            if (typeof pricing === 'object' && pricing !== null && 'inputPricePerMillion' in pricing) {
+              result[model] = pricing as ModelPricing;
+            }
+          }
+        }
+      }
+
+      this.logger.log(`[LLMBurn] Loaded external prices from "${pricesPath}" (${Object.keys(result).length} models).`);
+      return result;
+    } catch (err) {
+      this.logger.error(`[LLMBurn] Failed to load prices from "${pricesPath}": ${(err as Error).message}`);
+      return {};
+    }
   }
 
   // ─── Cost calculation ───────────────────────────────────────────────────────

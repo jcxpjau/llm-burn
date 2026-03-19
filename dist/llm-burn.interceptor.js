@@ -94,6 +94,33 @@ let LLMBurnInterceptor = LLMBurnInterceptor_1 = class LLMBurnInterceptor {
                 }
             }
         }
+        const usageMetadata = res['usageMetadata'];
+        if (usageMetadata && typeof usageMetadata === 'object') {
+            const um = usageMetadata;
+            if (typeof um['promptTokenCount'] === 'number' && typeof um['candidatesTokenCount'] === 'number') {
+                return {
+                    inputTokens: um['promptTokenCount'],
+                    outputTokens: um['candidatesTokenCount'],
+                    model: typeof res['modelVersion'] === 'string' ? res['modelVersion'] : options.model,
+                    provider: 'google',
+                };
+            }
+        }
+        const meta = res['meta'];
+        if (meta && typeof meta === 'object') {
+            const tokens = meta['tokens'];
+            if (tokens && typeof tokens === 'object') {
+                const t = tokens;
+                if (typeof t['input_tokens'] === 'number' && typeof t['output_tokens'] === 'number') {
+                    return {
+                        inputTokens: t['input_tokens'],
+                        outputTokens: t['output_tokens'],
+                        model: options.model,
+                        provider: 'cohere',
+                    };
+                }
+            }
+        }
         return null;
     }
     detectProvider(model) {
@@ -102,6 +129,15 @@ let LLMBurnInterceptor = LLMBurnInterceptor_1 = class LLMBurnInterceptor {
         }
         if (model.startsWith('claude-')) {
             return 'anthropic';
+        }
+        if (model.startsWith('gemini-')) {
+            return 'google';
+        }
+        if (model.startsWith('command-') || model.startsWith('c4ai-')) {
+            return 'cohere';
+        }
+        if (model.startsWith('mistral-') || model.startsWith('codestral-') || model.startsWith('open-mistral') || model.startsWith('open-mixtral')) {
+            return 'mistral';
         }
         return 'unknown';
     }

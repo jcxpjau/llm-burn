@@ -7,6 +7,7 @@ export interface LLMBurnModuleOptions {
     globalBudget?: number;
     throwOnBudgetExceeded?: boolean;
     customPrices?: Record<string, ModelPricing>;
+    pricesPath?: string;
     enableLogging?: boolean;
 }
 export interface LLMBurnModuleAsyncOptions {

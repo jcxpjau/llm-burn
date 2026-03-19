@@ -1,5 +1,5 @@
 {
-  "_comment": "Prices in USD per 1 million tokens. Updated: 2026-03. Sources: platform.openai.com/docs/pricing, anthropic.com/pricing",
+  "_comment": "Prices in USD per 1 million tokens. Updated: 2026-03. Sources: platform.openai.com/docs/pricing, anthropic.com/pricing, ai.google.dev/pricing, cohere.com/pricing, mistral.ai/pricing",
   "openai": {
     "gpt-4o": {
       "inputPricePerMillion": 2.50,
@@ -149,6 +149,68 @@
     "claude-2.0": {
       "inputPricePerMillion": 8.00,
       "outputPricePerMillion": 24.00
+    }
+  },
+  "google": {
+    "gemini-2.0-flash": {
+      "inputPricePerMillion": 0.10,
+      "outputPricePerMillion": 0.40
+    },
+    "gemini-2.0-flash-lite": {
+      "inputPricePerMillion": 0.075,
+      "outputPricePerMillion": 0.30
+    },
+    "gemini-1.5-pro": {
+      "inputPricePerMillion": 1.25,
+      "outputPricePerMillion": 5.00
+    },
+    "gemini-1.5-flash": {
+      "inputPricePerMillion": 0.075,
+      "outputPricePerMillion": 0.30
+    },
+    "gemini-1.5-flash-8b": {
+      "inputPricePerMillion": 0.0375,
+      "outputPricePerMillion": 0.15
+    }
+  },
+  "cohere": {
+    "command-r-plus": {
+      "inputPricePerMillion": 2.50,
+      "outputPricePerMillion": 10.00
+    },
+    "command-r": {
+      "inputPricePerMillion": 0.15,
+      "outputPricePerMillion": 0.60
+    },
+    "command": {
+      "inputPricePerMillion": 1.00,
+      "outputPricePerMillion": 2.00
+    },
+    "command-light": {
+      "inputPricePerMillion": 0.30,
+      "outputPricePerMillion": 0.60
+    }
+  },
+  "mistral": {
+    "mistral-large-latest": {
+      "inputPricePerMillion": 2.00,
+      "outputPricePerMillion": 6.00
+    },
+    "mistral-small-latest": {
+      "inputPricePerMillion": 0.10,
+      "outputPricePerMillion": 0.30
+    },
+    "codestral-latest": {
+      "inputPricePerMillion": 0.20,
+      "outputPricePerMillion": 0.60
+    },
+    "open-mistral-nemo": {
+      "inputPricePerMillion": 0.15,
+      "outputPricePerMillion": 0.15
+    },
+    "open-mixtral-8x22b": {
+      "inputPricePerMillion": 2.00,
+      "outputPricePerMillion": 6.00
     }
   }
 }

@@ -32,7 +32,36 @@ let LLMBurnService = LLMBurnService_1 = class LLMBurnService {
                 }
             }
         }
-        this.prices = { ...flat, ...(options.customPrices ?? {}) };
+        const externalPrices = this.loadExternalPrices(options.pricesPath);
+        this.prices = { ...flat, ...externalPrices, ...(options.customPrices ?? {}) };
+    }
+    loadExternalPrices(pricesPath) {
+        if (!pricesPath)
+            return {};
+        try {
+            const raw = require(require('path').resolve(pricesPath));
+            const result = {};
+            for (const [key, value] of Object.entries(raw)) {
+                if (typeof value !== 'object' || value === null)
+                    continue;
+                if ('inputPricePerMillion' in value) {
+                    result[key] = value;
+                }
+                else {
+                    for (const [model, pricing] of Object.entries(value)) {
+                        if (typeof pricing === 'object' && pricing !== null && 'inputPricePerMillion' in pricing) {
+                            result[model] = pricing;
+                        }
+                    }
+                }
+            }
+            this.logger.log(`[LLMBurn] Loaded external prices from "${pricesPath}" (${Object.keys(result).length} models).`);
+            return result;
+        }
+        catch (err) {
+            this.logger.error(`[LLMBurn] Failed to load prices from "${pricesPath}": ${err.message}`);
+            return {};
+        }
     }
     calculateCost(model, inputTokens, outputTokens, useCachedInput = false) {
         const pricing = this.getPricing(model);

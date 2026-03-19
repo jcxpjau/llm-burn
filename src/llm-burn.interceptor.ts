@@ -117,6 +117,37 @@ export class LLMBurnInterceptor implements NestInterceptor {
       }
     }
 
+    // 6. Google Gemini SDK: { usageMetadata: { promptTokenCount, candidatesTokenCount } }
+    const usageMetadata = res['usageMetadata'];
+    if (usageMetadata && typeof usageMetadata === 'object') {
+      const um = usageMetadata as Record<string, unknown>;
+      if (typeof um['promptTokenCount'] === 'number' && typeof um['candidatesTokenCount'] === 'number') {
+        return {
+          inputTokens: um['promptTokenCount'] as number,
+          outputTokens: um['candidatesTokenCount'] as number,
+          model: typeof res['modelVersion'] === 'string' ? res['modelVersion'] : options.model,
+          provider: 'google',
+        };
+      }
+    }
+
+    // 7. Cohere SDK: { meta: { tokens: { input_tokens, output_tokens } } }
+    const meta = res['meta'];
+    if (meta && typeof meta === 'object') {
+      const tokens = (meta as Record<string, unknown>)['tokens'];
+      if (tokens && typeof tokens === 'object') {
+        const t = tokens as Record<string, unknown>;
+        if (typeof t['input_tokens'] === 'number' && typeof t['output_tokens'] === 'number') {
+          return {
+            inputTokens: t['input_tokens'] as number,
+            outputTokens: t['output_tokens'] as number,
+            model: options.model,
+            provider: 'cohere',
+          };
+        }
+      }
+    }
+
     return null;
   }
 
@@ -126,6 +157,15 @@ export class LLMBurnInterceptor implements NestInterceptor {
     }
     if (model.startsWith('claude-')) {
       return 'anthropic';
+    }
+    if (model.startsWith('gemini-')) {
+      return 'google';
+    }
+    if (model.startsWith('command-') || model.startsWith('c4ai-')) {
+      return 'cohere';
+    }
+    if (model.startsWith('mistral-') || model.startsWith('codestral-') || model.startsWith('open-mistral') || model.startsWith('open-mixtral')) {
+      return 'mistral';
     }
     return 'unknown';
   }

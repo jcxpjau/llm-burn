@@ -6,6 +6,7 @@ export declare class LLMBurnService {
     private readonly records;
     private readonly prices;
     constructor(options?: LLMBurnModuleOptions);
+    private loadExternalPrices;
     calculateCost(model: string, inputTokens: number, outputTokens: number, useCachedInput?: boolean): number;
     getPricing(model: string): ModelPricing | undefined;
     record(method: string, model: string, provider: string, inputTokens: number, outputTokens: number): LLMCallRecord;
